@@ -1,10 +1,10 @@
 import os
 from typing import TypedDict,Annotated
 from langgraph.graph.message import add_messages
-from langgraph.graph import Graph,START,END, StateGraph
+from langgraph.graph import START, END, StateGraph
 from langchain_groq import ChatGroq
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_ollama import OllamaEmbeddings
 from langchain_community.vectorstores import FAISS
 from dotenv import load_dotenv
@@ -25,8 +25,9 @@ def build_retriever(pdf_path:str):
     return retriever
 
 
-academic_retriever=build_retriever("data/academics_handbook.pdf")
-fee_structure_retriever=build_retriever("data/fee_structure.pdf")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+academic_retriever=build_retriever(os.path.join(BASE_DIR, "data", "academics_handbook.pdf"))
+fee_structure_retriever=build_retriever(os.path.join(BASE_DIR, "data", "fee_structure.pdf"))
 
 llm = ChatGroq(
     model="openai/gpt-oss-20b",
@@ -39,7 +40,7 @@ class State(TypedDict):
     programme :str
     messages: Annotated[list[dict], add_messages]
     query_type: str
-    retrived_context:str
+    retrieved_context: str
     
     
 def classifier_node(state : State) -> dict:
